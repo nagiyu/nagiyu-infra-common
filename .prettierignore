@@ -1,0 +1,8 @@
+# 文書は prettier にかけない。表記は nagiyu-platform の表記規約で揃えており、prettier の整形とぶつかるため
+*.md
+
+# 依存と、ビルド・テストの出力
+node_modules/
+package-lock.json
+dist/
+coverage/
