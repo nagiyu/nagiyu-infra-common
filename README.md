@@ -1,39 +1,54 @@
-<!-- nagiyu-package-template から作った、npm パッケージのリポジトリの README の雛形。リポジトリ名と説明を書き換えて使う -->
+# nagiyu-infra-common
 
-# リポジトリ名
-
-<!-- このパッケージが何かを書く。npmjs.com のパッケージのページにもこの README が出る -->
+`@nagiyu/infra-common` は、nagiyu のインフラを AWS CDK で組むための共通部品のパッケージ。リソースの命名・ARN・SSM パラメータ名・シークレット名の規約と、ECR・Lambda・CloudFront のスタックの基底クラス、Lambda@Edge などの部品を持つ。
 
 運用ルール・skill・agent・docs の正本は [nagiyu-platform](https://github.com/nagiyu/nagiyu-platform) にある。
+
+## 使い方
+
+```ts
+import * as cdk from 'aws-cdk-lib';
+import { LambdaStackBase, getResourceName } from '@nagiyu/infra-common';
+
+const app = new cdk.App();
+
+new LambdaStackBase(app, 'ToolsLambdaStack', {
+  serviceName: 'tools',
+  environment: 'dev',
+  ecrRepositoryName: getResourceName('tools', 'ecr', 'dev'),
+});
+```
+
+`LambdaStackBase` はコンテナイメージを使うので、合成するときに環境変数 `IMAGE_TAG` が要る。
+
+CommonJS の出力で、`require` で読める。
+
+## peerDependencies
+
+`aws-cdk-lib` と `constructs` は dependencies ではなく peerDependencies にしている。使う側の CDK アプリと同じ 1 つを共有するためで、二重に入ると、construct の型や `instanceof` が食い違って壊れる。使う側で入れること。
+
+```sh
+npm install @nagiyu/infra-common aws-cdk-lib constructs
+```
+
+対応する版は `aws-cdk-lib` が `^2.273.0`、`constructs` が `^10.6.0`。
+
+## 開発
+
+```sh
+npm ci
+npm run build          # dist/src を作る
+npm run test:coverage  # カバレッジが 80% を下回ると失敗する
+npm run lint
+npm run format:check
+npm run check:package  # pack した tarball を、使う側と同じ形で読めて、CDK アプリが合成できるかを確かめる
+```
+
+PR では `.github/workflows/check.yml` が同じ検査を流す。
 
 ## 作った直後にやること
 
 <!-- やり終えたら、この節は消す -->
-
-### テンプレートから作るとき
-
-- 「Include all branches」はオフのままにする。オンにすると、ブランチどうしの履歴がつながらず、`develop` から `master` への PR を作れなくなる
-- 作ったら、`develop` から `master` を切る
-
-### GitHub の設定
-
-- Settings → General
-  - Default branch を `develop` にする
-  - Pull Requests → Automatically delete head branches を ON にする
-- Settings → Rules → Rulesets で、ブランチの保護を設定する
-
-### ファイル
-
-- `package.json` を書き換える
-  - `name` を `@nagiyu/<パッケージ名>` にする
-  - `description` を書く
-  - `repository.url` を、このリポジトリの URL と完全に一致させる。Trusted Publisher と provenance の照合に使われるので、食い違うと publish が失敗する
-  - `files` に、配るファイルを足す
-  - 書き換えたら `npm install` を実行して、`package-lock.json` を合わせる
-- `README.md` の、リポジトリ名と説明を書き換える
-- `CLAUDE.md` の「このリポジトリ固有のこと」を埋める
-- `CODEOWNERS` を見直す
-- 必要に応じて、`.github/pull_request_template.md` にそのリポジトリ向けの項目を足す
 
 ### npmjs.com の設定
 
