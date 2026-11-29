@@ -1,2 +1,15 @@
 node_modules/
 *.tgz
+
+# ビルドの出力
+dist/
+
+# TypeScript から作られる設定ファイルの出力
+jest.config.js
+jest.config.d.ts
+
+# カバレッジ
+coverage/
+
+# ビルド情報
+*.tsbuildinfo

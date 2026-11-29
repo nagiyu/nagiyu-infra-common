@@ -1,0 +1,31 @@
+name: check
+
+# master に入る前に、ビルド・テスト・lint・整形と、pack した tarball を使う側から読めるかを確かめる。
+# files や exports、ビルドを書き損じたまま publish すると、版を 1 つ無駄にするため
+on:
+  pull_request:
+    branches: [develop, master]
+
+permissions:
+  contents: read
+
+# 同じ PR の古いコミットに対する検査は要らないので、新しい run が来たら打ち切る
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: npm run build
+      # カバレッジのしきい値 (jest.config.ts) を下回ると、ここで落ちる
+      - run: npm run test:coverage
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run check:package
