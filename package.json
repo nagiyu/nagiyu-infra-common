@@ -40,7 +40,6 @@
     "node": ">=26"
   },
   "devDependencies": {
-    "@jest/types": "^30.5.1",
     "@nagiyu/eslint-config": "^0.1.1",
     "@nagiyu/tsconfig": "^0.1.1",
     "@types/jest": "^30.0.0",
