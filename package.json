@@ -1,0 +1,17 @@
+{
+  "name": "@nagiyu/package-name",
+  "version": "0.0.0",
+  "description": "",
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nagiyu/repository-name.git"
+  },
+  "files": [
+    "MIT_LICENSE",
+    "Apache_LICENSE"
+  ],
+  "engines": {
+    "node": ">=26"
+  }
+}
