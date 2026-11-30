@@ -65,6 +65,8 @@ const cloudFrontStack = new infra.CloudFrontStackBase(app, 'CloudFrontStack', {
 const rolesStack = new cdk.Stack(app, 'RolesStack');
 new infra.GitHubActionsRoles(rolesStack, 'GitHubActionsRoles', {
   repository: 'nagiyu/nagiyu-ui',
+  ownerId: 153594832,
+  repositoryId: 1476606890,
   environment: 'dev',
   policyStatements: [infra.createCdkBootstrapAssumeRoleStatement()],
 });
@@ -101,7 +103,9 @@ getResourceName(1, 'lambda', 'dev');
 // @ts-expect-error 必須の props が足りないと型エラーになる
 new LambdaStackBase(app, 'Bad', { serviceName: 'tools' });
 // @ts-expect-error GitHubActionsRoles の environment は dev か prod のみで、それ以外は型エラーになる
-new GitHubActionsRoles(stack, 'BadRoles', { repository: 'nagiyu/nagiyu-ui', environment: 'staging' });
+new GitHubActionsRoles(stack, 'BadRoles', { repository: 'nagiyu/nagiyu-ui', ownerId: 1, repositoryId: 2, environment: 'staging' });
+// @ts-expect-error GitHubActionsRoles は ownerId と repositoryId が必須で、無いと型エラーになる
+new GitHubActionsRoles(stack, 'NoIds', { repository: 'nagiyu/nagiyu-ui', environment: 'dev' });
 TYPES
 npx --no-install tsc --noEmit --strict --module nodenext --moduleResolution nodenext --types node types-check.ts
 

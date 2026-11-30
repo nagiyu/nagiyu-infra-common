@@ -8,6 +8,7 @@ import type { Environment } from '../types/environment';
  */
 export const GITHUB_ACTIONS_ROLES_ERROR_MESSAGES = {
   INVALID_REPOSITORY: 'repository は owner/name の形で指定してください (例: nagiyu/nagiyu-ui)',
+  INVALID_ID: 'ownerId と repositoryId は GitHub の数値の ID (正の整数) で指定してください',
   NO_PERMISSIONS:
     'managedPolicies か policyStatements のどちらかに 1 つ以上の権限を指定してください (権限の無いロールは作れません)',
 } as const;
@@ -37,6 +38,20 @@ export interface GitHubActionsRolesProps {
    * GitHub のリポジトリ (owner/name の形、例: nagiyu/nagiyu-ui)
    */
   repository: string;
+
+  /**
+   * オーナー (ユーザーか組織) の GitHub の数値の ID
+   *
+   * OIDC トークンの `sub` は、リポジトリによってはオーナーとリポジトリの ID を含む
+   * (`repo:OWNER@OWNER-ID/REPO@REPO-ID:...`)。名前が別の持ち主に使い回されても同じ `sub` を
+   * 作られないようにする GitHub の仕組みで、新しく作るリポジトリはこの形になるため、ID で条件を絞る。
+   */
+  ownerId: number;
+
+  /**
+   * リポジトリの GitHub の数値の ID
+   */
+  repositoryId: number;
 
   /**
    * このスタックを置くアカウントの環境
@@ -72,16 +87,27 @@ export class GitHubActionsRoles extends Construct {
   constructor(scope: Construct, id: string, props: GitHubActionsRolesProps) {
     super(scope, id);
 
-    const { repository, environment, managedPolicies = [], policyStatements = [] } = props;
+    const {
+      repository,
+      ownerId,
+      repositoryId,
+      environment,
+      managedPolicies = [],
+      policyStatements = [],
+    } = props;
 
     if (!REPOSITORY_PATTERN.test(repository)) {
       throw new Error(GITHUB_ACTIONS_ROLES_ERROR_MESSAGES.INVALID_REPOSITORY);
+    }
+    if (!isGitHubId(ownerId) || !isGitHubId(repositoryId)) {
+      throw new Error(GITHUB_ACTIONS_ROLES_ERROR_MESSAGES.INVALID_ID);
     }
     if (managedPolicies.length === 0 && policyStatements.length === 0) {
       throw new Error(GITHUB_ACTIONS_ROLES_ERROR_MESSAGES.NO_PERMISSIONS);
     }
 
-    const repositoryName = repository.split('/')[1];
+    const [ownerName, repositoryName] = repository.split('/');
+    const subject = `repo:${ownerName}@${ownerId}/${repositoryName}@${repositoryId}`;
 
     // アカウント ID をテンプレートに焼き込まないよう、トークンのまま組み立てる。
     const oidcProviderArn = cdk.Stack.of(this).formatArn({
@@ -96,10 +122,10 @@ export class GitHubActionsRoles extends Construct {
     const definitions: { kind: GitHubActionsRoleKind; sub: string }[] =
       environment === 'dev'
         ? [
-            { kind: 'dev', sub: `repo:${repository}:environment:dev` },
-            { kind: 'pr', sub: `repo:${repository}:pull_request` },
+            { kind: 'dev', sub: `${subject}:environment:dev` },
+            { kind: 'pr', sub: `${subject}:pull_request` },
           ]
-        : [{ kind: 'prod', sub: `repo:${repository}:environment:prod` }];
+        : [{ kind: 'prod', sub: `${subject}:environment:prod` }];
 
     for (const { kind, sub } of definitions) {
       const role = new iam.Role(this, `${kind}Role`, {
@@ -131,6 +157,10 @@ export class GitHubActionsRoles extends Construct {
       });
     }
   }
+}
+
+function isGitHubId(value: number): boolean {
+  return Number.isSafeInteger(value) && value > 0;
 }
 
 /**
