@@ -61,7 +61,19 @@ const cloudFrontStack = new infra.CloudFrontStackBase(app, 'CloudFrontStack', {
   certificateArn: 'arn:aws:acm:us-east-1:123456789012:certificate/check',
 });
 
-app.synth();
+// GitHub Actions 用のロール。配った部品だけでロールが作れ、アセットを持たないことを確かめる
+const rolesStack = new cdk.Stack(app, 'RolesStack');
+new infra.GitHubActionsRoles(rolesStack, 'GitHubActionsRoles', {
+  repository: 'nagiyu/nagiyu-ui',
+  environment: 'dev',
+  policyStatements: [infra.createCdkBootstrapAssumeRoleStatement()],
+});
+
+const assembly = app.synth();
+if (assembly.getStackByName('RolesStack').assets.length !== 0) {
+  throw new Error('RolesStack にアセットがある');
+}
+Template.fromStack(rolesStack).resourceCountIs('AWS::IAM::Role', 2);
 Template.fromStack(edgeStack).resourceCountIs('AWS::Lambda::Function', 1);
 Template.fromStack(lambdaStack).resourceCountIs('AWS::Lambda::Function', 1);
 Template.fromStack(cloudFrontStack).resourceCountIs('AWS::CloudFront::Distribution', 1);
@@ -71,7 +83,12 @@ node synth.cjs
 # 配った型で検査されていることを、間違った型の引数が型エラーになることで見る。型が any に落ちると、ここで気づける
 cat > types-check.ts <<'TYPES'
 import * as cdk from 'aws-cdk-lib';
-import { getResourceName, createBodyHashEdgeLambdas, LambdaStackBase } from '@nagiyu/infra-common';
+import {
+  getResourceName,
+  createBodyHashEdgeLambdas,
+  LambdaStackBase,
+  GitHubActionsRoles,
+} from '@nagiyu/infra-common';
 
 const app = new cdk.App();
 const stack = new cdk.Stack(app, 'TypesStack');
@@ -83,6 +100,8 @@ getResourceName('tools', 'lambda', 'staging');
 getResourceName(1, 'lambda', 'dev');
 // @ts-expect-error 必須の props が足りないと型エラーになる
 new LambdaStackBase(app, 'Bad', { serviceName: 'tools' });
+// @ts-expect-error GitHubActionsRoles の environment は dev か prod のみで、それ以外は型エラーになる
+new GitHubActionsRoles(stack, 'BadRoles', { repository: 'nagiyu/nagiyu-ui', environment: 'staging' });
 TYPES
 npx --no-install tsc --noEmit --strict --module nodenext --moduleResolution nodenext --types node types-check.ts
 
