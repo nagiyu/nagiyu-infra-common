@@ -1,6 +1,7 @@
 ---
 sources:
   - src/iam/github-actions-roles.ts
+sources_hash: 100bcd212f61c4c5dd245d05094f5cdd1420bab5d7d678a59d6381c4474953d2
 ---
 
 # GitHub Actions 用の IAM ロール

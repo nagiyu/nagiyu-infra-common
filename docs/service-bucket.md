@@ -1,6 +1,7 @@
 ---
 sources:
   - src/storage/service-bucket.ts
+sources_hash: 6886de786bda36e984c4059cbb27463e8add963fa7d2e9c75278ef560e14db1e
 ---
 
 # サービスの S3 バケット
