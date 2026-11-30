@@ -9,6 +9,7 @@ import {
 import type { Environment } from '../../../src/types/environment';
 
 const REPOSITORY = 'nagiyu/nagiyu-ui';
+const IDS = { ownerId: 153594832, repositoryId: 1476606890 };
 
 function createStack(
   environment: Environment,
@@ -18,6 +19,7 @@ function createStack(
   const stack = new cdk.Stack(app, 'RolesStack');
   const roles = new GitHubActionsRoles(stack, 'Roles', {
     repository: REPOSITORY,
+    ...IDS,
     environment,
     policyStatements: [createCdkBootstrapAssumeRoleStatement()],
     ...props,
@@ -72,13 +74,25 @@ describe('GitHubActionsRoles', () => {
           ],
         },
       });
-    expectTrust('nagiyu-ui-github-actions-dev', 'repo:nagiyu/nagiyu-ui:environment:dev');
-    expectTrust('nagiyu-ui-github-actions-pr', 'repo:nagiyu/nagiyu-ui:pull_request');
+    expectTrust(
+      'nagiyu-ui-github-actions-dev',
+      'repo:nagiyu@153594832/nagiyu-ui@1476606890:environment:dev'
+    );
+    expectTrust(
+      'nagiyu-ui-github-actions-pr',
+      'repo:nagiyu@153594832/nagiyu-ui@1476606890:pull_request'
+    );
 
     const prod = createStack('prod').template;
     prod.hasResourceProperties('AWS::IAM::Role', {
       AssumeRolePolicyDocument: {
-        Statement: [{ Condition: trustCondition('repo:nagiyu/nagiyu-ui:environment:prod') }],
+        Statement: [
+          {
+            Condition: trustCondition(
+              'repo:nagiyu@153594832/nagiyu-ui@1476606890:environment:prod'
+            ),
+          },
+        ],
       },
     });
   });
@@ -90,6 +104,7 @@ describe('GitHubActionsRoles', () => {
     });
     new GitHubActionsRoles(stack, 'Roles', {
       repository: REPOSITORY,
+      ...IDS,
       environment: 'dev',
       policyStatements: [createCdkBootstrapAssumeRoleStatement()],
     });
@@ -124,6 +139,7 @@ describe('GitHubActionsRoles', () => {
     const policy = iam.ManagedPolicy.fromAwsManagedPolicyName('ReadOnlyAccess');
     new GitHubActionsRoles(stack, 'Roles', {
       repository: REPOSITORY,
+      ...IDS,
       environment: 'prod',
       managedPolicies: [policy],
       policyStatements: [createCdkBootstrapAssumeRoleStatement()],
@@ -151,6 +167,7 @@ describe('GitHubActionsRoles', () => {
     const stack = new cdk.Stack(app, 'S');
     new GitHubActionsRoles(stack, 'Roles', {
       repository: REPOSITORY,
+      ...IDS,
       environment: 'prod',
       managedPolicies: [iam.ManagedPolicy.fromAwsManagedPolicyName('ReadOnlyAccess')],
     });
@@ -177,6 +194,15 @@ describe('GitHubActionsRoles', () => {
       );
     }
   );
+
+  it.each([
+    { ownerId: 0, repositoryId: 1 },
+    { ownerId: 1, repositoryId: -1 },
+    { ownerId: 1.5, repositoryId: 1 },
+    { ownerId: 1, repositoryId: Number.NaN },
+  ])('ID が正の整数でなければ例外 (%o)', (ids) => {
+    expect(() => createStack('dev', ids)).toThrow(GITHUB_ACTIONS_ROLES_ERROR_MESSAGES.INVALID_ID);
+  });
 
   it('権限が空なら例外', () => {
     expect(() => createStack('dev', { policyStatements: undefined })).toThrow(

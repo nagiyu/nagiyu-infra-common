@@ -39,6 +39,8 @@ const app = new cdk.App();
 const devStack = new cdk.Stack(app, 'NagiyuUiGitHubActionsDev');
 new GitHubActionsRoles(devStack, 'GitHubActionsRoles', {
   repository: 'nagiyu/nagiyu-ui',
+  ownerId: 153594832,
+  repositoryId: 1476606890,
   environment: 'dev',
   policyStatements: [createCdkBootstrapAssumeRoleStatement()],
 });
@@ -47,6 +49,8 @@ new GitHubActionsRoles(devStack, 'GitHubActionsRoles', {
 const prodStack = new cdk.Stack(app, 'NagiyuUiGitHubActionsProd');
 new GitHubActionsRoles(prodStack, 'GitHubActionsRoles', {
   repository: 'nagiyu/nagiyu-ui',
+  ownerId: 153594832,
+  repositoryId: 1476606890,
   environment: 'prod',
   policyStatements: [createCdkBootstrapAssumeRoleStatement()],
 });
@@ -62,7 +66,11 @@ new GitHubActionsRoles(prodStack, 'GitHubActionsRoles', {
 | `nagiyu-ui-github-actions-pr` | dev | `pull_request` のジョブ |
 | `nagiyu-ui-github-actions-prod` | prod | GitHub の Environment `prod` を使うジョブ |
 
-条件は OIDC トークンの `sub` と `aud` の完全一致で絞る。使う側のリポジトリには、GitHub の Environment `dev` と `prod` が要る。セッションは最長 4 時間。ロールの ARN は `CfnOutput` に出る。
+条件は OIDC トークンの `sub` と `aud` の完全一致で絞る。`sub` は、オーナーとリポジトリの ID を含む形 (`repo:nagiyu@153594832/nagiyu-ui@1476606890:environment:dev` など) で書く。GitHub は 2026-07-15 より後に作ったリポジトリ (と、その後に名前を変えた・移したリポジトリ) で、`sub` をこの形にする ([OpenID Connect reference](https://docs.github.com/en/actions/reference/security/oidc))。名前が別の持ち主に使い回されても、同じ `sub` を作られないようにするためである。この形にしていない古いリポジトリでは、リポジトリの OIDC の設定で ID を含む形に切り替えてから使う。
+
+`ownerId` と `repositoryId` は、GitHub の API で調べられる (`gh api repos/OWNER/REPO --jq '.owner.id, .id'`)。
+
+使う側のリポジトリには、GitHub の Environment `dev` と `prod` が要る。セッションは最長 4 時間。ロールの ARN は `CfnOutput` に出る。
 
 #### 最初の 1 回の手順
 
