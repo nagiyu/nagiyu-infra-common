@@ -99,3 +99,11 @@ export {
   CLOUDFRONT_STACK_BASE_ERROR_MESSAGES,
 } from './stacks/cloudfront-stack-base';
 export type { CloudFrontStackBaseProps } from './stacks/cloudfront-stack-base';
+
+// GitHub Actions 用の IAM ロール
+export {
+  GitHubActionsRoles,
+  GITHUB_ACTIONS_ROLES_ERROR_MESSAGES,
+  createCdkBootstrapAssumeRoleStatement,
+} from './iam/github-actions-roles';
+export type { GitHubActionsRolesProps, GitHubActionsRoleKind } from './iam/github-actions-roles';
