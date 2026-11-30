@@ -23,6 +23,60 @@ new LambdaStackBase(app, 'ToolsLambdaStack', {
 
 CommonJS の出力で、`require` で読める。
 
+### GitHubActionsRoles
+
+外のリポジトリが、自分の GitHub Actions 用の IAM ロールを、自分のスタックとして持つための部品。OIDC プロバイダは作らず、nagiyu-platform の土台にあるものを ARN で参照する。権限は部品が持たず、使う側が渡す。管理ポリシーかポリシー文のどちらも無いときは例外にする。
+
+dev のアカウントと prod のアカウントに、スタックを 1 つずつ置く。
+
+```ts
+import * as cdk from 'aws-cdk-lib';
+import { GitHubActionsRoles, createCdkBootstrapAssumeRoleStatement } from '@nagiyu/infra-common';
+
+const app = new cdk.App();
+
+// dev のアカウント用 (dev と pr のロールができる)
+const devStack = new cdk.Stack(app, 'NagiyuUiGitHubActionsDev');
+new GitHubActionsRoles(devStack, 'GitHubActionsRoles', {
+  repository: 'nagiyu/nagiyu-ui',
+  environment: 'dev',
+  policyStatements: [createCdkBootstrapAssumeRoleStatement()],
+});
+
+// prod のアカウント用 (prod のロールができる)
+const prodStack = new cdk.Stack(app, 'NagiyuUiGitHubActionsProd');
+new GitHubActionsRoles(prodStack, 'GitHubActionsRoles', {
+  repository: 'nagiyu/nagiyu-ui',
+  environment: 'prod',
+  policyStatements: [createCdkBootstrapAssumeRoleStatement()],
+});
+```
+
+`createCdkBootstrapAssumeRoleStatement(qualifier = 'hnb659fds')` は、CDK の bootstrap のロール (`cdk-{qualifier}-*`) への `sts:AssumeRole` を許すポリシー文を返す。`cdk deploy` を使うリポジトリは、これだけで足りることが多い。
+
+作られるロールと、引き受けられるジョブの条件は次のとおり。`repository` が `nagiyu/nagiyu-ui` の場合。
+
+| ロール | アカウント | 引き受けられるジョブ |
+| --- | --- | --- |
+| `nagiyu-ui-github-actions-dev` | dev | GitHub の Environment `dev` を使うジョブ |
+| `nagiyu-ui-github-actions-pr` | dev | `pull_request` のジョブ |
+| `nagiyu-ui-github-actions-prod` | prod | GitHub の Environment `prod` を使うジョブ |
+
+条件は OIDC トークンの `sub` と `aud` の完全一致で絞る。使う側のリポジトリには、GitHub の Environment `dev` と `prod` が要る。セッションは最長 4 時間。ロールの ARN は `CfnOutput` に出る。
+
+#### 最初の 1 回の手順
+
+ロールができるまで、CI は AWS に入れない。最初の 1 回だけ、人が作る。
+
+1. アカウントで CDK の bootstrap が済んでいることを確かめる。テンプレートが bootstrap の版を確かめるため、済んでいないと作れない
+2. `cdk synth` でテンプレートを書き出す (`cdk.out/<スタック名>.template.json`)
+3. AWS の CloudFormation の画面から、そのテンプレートをアップロードしてスタックを作る。スタック名は、CI が後で `cdk deploy` に使うのと同じにする
+4. dev と prod のアカウントで、それぞれ繰り返す
+
+2 回目以降は、できたロールを使って、CI の `cdk deploy` が同じスタックを更新する。
+
+画面で作ったスタックを、CI の `cdk deploy` が差分なしで引き継げるかは、まだ確かめていない。
+
 ## peerDependencies
 
 `aws-cdk-lib` と `constructs` は dependencies ではなく peerDependencies にしている。使う側の CDK アプリと同じ 1 つを共有するためで、二重に入ると、construct の型や `instanceof` が食い違って壊れる。使う側で入れること。
