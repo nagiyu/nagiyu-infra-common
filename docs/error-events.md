@@ -1,6 +1,7 @@
 ---
 sources:
   - src/grants/error-events-writer.ts
+sources_hash: 1398957ff819cff5ca6212769c27b00e60437e5568efb857dc46ad2078e96be6
 ---
 
 # エラー履歴の書き込み権限
