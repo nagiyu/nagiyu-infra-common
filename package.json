@@ -1,6 +1,6 @@
 {
   "name": "@nagiyu/infra-common",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "nagiyu のインフラを AWS CDK で組むための共通部品 (命名・ARN・SSM パラメータ名などの規約と、ECR・Lambda・CloudFront のスタックの基底クラス)",
   "license": "MIT OR Apache-2.0",
   "repository": {
