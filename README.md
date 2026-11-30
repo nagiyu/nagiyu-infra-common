@@ -46,22 +46,6 @@ npm run check:package  # pack した tarball を、使う側と同じ形で読�
 
 PR では `.github/workflows/check.yml` が同じ検査を流す。
 
-## 作った直後にやること
-
-<!-- やり終えたら、この節は消す -->
-
-### npmjs.com の設定
-
-publish は `.github/workflows/publish.yml` から nagiyu/nagiyu-workflows の `npm-publish.yml` を呼んで行う。ふだんはトークンを使わず、trusted publishing (OIDC) で出す。まだ無いパッケージには Trusted Publisher を登録できないので、初回だけトークンで出す。
-
-1. 初回の publish だけ、npmjs.com で publish できる一時的なトークン (granular access token。期限は短くする) を作ってリポジトリの secret `NPM_TOKEN` に置き、`master` に入れて CI で出す。`publish.yml` は書き換えなくてよい (secret があればトークンで、無ければ OIDC で出る)
-2. npmjs.com のパッケージの Settings → Trusted Publisher に、GitHub Actions として次を登録する
-   - Organization or user: `nagiyu`
-   - Repository: このリポジトリの名前
-   - Workflow filename: `publish.yml` (登録に使うので、ファイル名を変えない)
-   - allowed actions に `npm publish` を付ける。付けないと publish が 403 になる
-3. トークンを npmjs.com で消し、リポジトリの secret `NPM_TOKEN` も消す
-
 ## ブランチとリリース
 
 - 既定のブランチは `develop`。作業ブランチから `develop` へ PR で入れる
