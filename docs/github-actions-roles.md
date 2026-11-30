@@ -134,7 +134,7 @@ GitHub の Environment `dev` と `prod` が要る。`dev` のロールと `prod`
 
 2 回目以降は、できたロールを使って、CI の `cdk deploy` が同じスタックを更新する。
 
-画面で作ったスタックを、CI の `cdk deploy` が差分なしで引き継げるかは、まだ確かめていない。
+画面で作ったスタックに CI から `cdk diff` をかけると、差分は出ない (nagiyu-ui で確かめた)。`cdk deploy` で引き継いだ実績は、まだない。
 
 ## 理由
 
