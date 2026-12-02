@@ -29,8 +29,9 @@ export function createBodyHashEdgeLambdas(scope: Construct, id: string): cloudfr
   });
 
   const fn = new lambda.Function(scope, id, {
+    // peerDependencies が許す aws-cdk-lib (2.277.0 より前) には NODEJS_26_X が無いため、識別子から作る
+    runtime: new lambda.Runtime('nodejs26.x', lambda.RuntimeFamily.NODEJS),
     // Lambda@Edge は環境変数・ARM64 を使えない
-    runtime: lambda.Runtime.NODEJS_22_X,
     architecture: lambda.Architecture.X86_64,
     handler: 'handler.handler',
     code: lambda.Code.fromAsset(path.join(__dirname, 'edge-handlers', 'body-hash')),
