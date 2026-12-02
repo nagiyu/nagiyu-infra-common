@@ -9,7 +9,7 @@ sources:
   - src/constants/security-headers.ts
   - src/constants/defaults.ts
   - src/types/cloudfront-config.ts
-sources_hash: 164fb5f8560628bb365d8967d6ebec2b8039366a38e879c04afe023ffb0b68b1
+sources_hash: 41153b9da873c387d41a86c8d7c91c2547bd822ed60b894a441cb546fbdb2621
 ---
 
 # CloudFront
