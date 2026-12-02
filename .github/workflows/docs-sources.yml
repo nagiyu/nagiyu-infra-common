@@ -1,0 +1,20 @@
+name: docs-sources
+
+# docs の frontmatter の sources に挙げたコードが変わったのに、文書が見直されていないと落とす。
+# 落ちたら、文書の本文が今のコードと合っているかを見直したうえで、コメントに出る今のハッシュを sources_hash に書く
+on:
+  pull_request:
+    branches: [develop, master]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+# 同じ PR の古いコミットに対する検査は要らないので、新しい run が来たら打ち切る
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  docs-sources:
+    uses: nagiyu/nagiyu-workflows/.github/workflows/docs-sources.yml@v0.4.0

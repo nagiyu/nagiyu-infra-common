@@ -79,28 +79,6 @@ export const REFERRER_POLICY_HEADER = {
 } as const;
 
 /**
- * Permissions-Policy ヘッダー設定
- */
-export const PERMISSIONS_POLICY_HEADER = {
-  /**
-   * カメラ: 無効
-   */
-  camera: 'none',
-  /**
-   * マイク: 無効
-   */
-  microphone: 'none',
-  /**
-   * 位置情報: 無効
-   */
-  geolocation: 'none',
-  /**
-   * 支払いリクエスト: 無効
-   */
-  payment: 'none',
-} as const;
-
-/**
  * セキュリティヘッダーの完全なセット
  */
 export const SECURITY_HEADERS = {

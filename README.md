@@ -25,9 +25,7 @@ CommonJS の出力で、`require` で読める。
 
 ### GitHubActionsRoles
 
-外のリポジトリが、自分の GitHub Actions 用の IAM ロールを、自分のスタックとして持つための部品。OIDC プロバイダは作らず、nagiyu-platform の土台にあるものを ARN で参照する。権限は部品が持たず、使う側が渡す。管理ポリシーかポリシー文のどちらも無いときは例外にする。
-
-dev のアカウントと prod のアカウントに、スタックを 1 つずつ置く。
+外のリポジトリが、自分の GitHub Actions 用の IAM ロールを、自分のスタックとして持つための部品。権限は使う側が渡す。リポジトリとオーナーの GitHub の数値の ID (`ownerId`・`repositoryId`) が要る。
 
 ```ts
 import * as cdk from 'aws-cdk-lib';
@@ -35,7 +33,7 @@ import { GitHubActionsRoles, createCdkBootstrapAssumeRoleStatement } from '@nagi
 
 const app = new cdk.App();
 
-// dev のアカウント用 (dev と pr のロールができる)
+// dev のアカウント用 (dev と pr のロールができる。prod のアカウントには environment: 'prod' で別に置く)
 const devStack = new cdk.Stack(app, 'NagiyuUiGitHubActionsDev');
 new GitHubActionsRoles(devStack, 'GitHubActionsRoles', {
   repository: 'nagiyu/nagiyu-ui',
@@ -44,46 +42,25 @@ new GitHubActionsRoles(devStack, 'GitHubActionsRoles', {
   environment: 'dev',
   policyStatements: [createCdkBootstrapAssumeRoleStatement()],
 });
-
-// prod のアカウント用 (prod のロールができる)
-const prodStack = new cdk.Stack(app, 'NagiyuUiGitHubActionsProd');
-new GitHubActionsRoles(prodStack, 'GitHubActionsRoles', {
-  repository: 'nagiyu/nagiyu-ui',
-  ownerId: 153594832,
-  repositoryId: 1476606890,
-  environment: 'prod',
-  policyStatements: [createCdkBootstrapAssumeRoleStatement()],
-});
 ```
 
-`createCdkBootstrapAssumeRoleStatement(qualifier = 'hnb659fds')` は、CDK の bootstrap のロール (`cdk-{qualifier}-*`) への `sts:AssumeRole` を許すポリシー文を返す。`cdk deploy` を使うリポジトリは、これだけで足りることが多い。
+作られるロールと条件、ID の調べ方、最初の 1 回の手順は [docs/github-actions-roles.md](./docs/github-actions-roles.md) にある。
 
-作られるロールと、引き受けられるジョブの条件は次のとおり。`repository` が `nagiyu/nagiyu-ui` の場合。
+## 仕様 (docs)
 
-| ロール | アカウント | 引き受けられるジョブ |
-| --- | --- | --- |
-| `nagiyu-ui-github-actions-dev` | dev | GitHub の Environment `dev` を使うジョブ |
-| `nagiyu-ui-github-actions-pr` | dev | `pull_request` のジョブ |
-| `nagiyu-ui-github-actions-prod` | prod | GitHub の Environment `prod` を使うジョブ |
+部品ごとの機能と振る舞いの仕様は `docs/` にある。
 
-条件は OIDC トークンの `sub` と `aud` の完全一致で絞る。`sub` は、オーナーとリポジトリの ID を含む形 (`repo:nagiyu@153594832/nagiyu-ui@1476606890:environment:dev` など) で書く。GitHub は 2026-07-15 より後に作ったリポジトリ (と、その後に名前を変えた・移したリポジトリ) で、`sub` をこの形にする ([OpenID Connect reference](https://docs.github.com/en/actions/reference/security/oidc))。名前が別の持ち主に使い回されても、同じ `sub` を作られないようにするためである。この形にしていない古いリポジトリでは、リポジトリの OIDC の設定で ID を含む形に切り替えてから使う。
-
-`ownerId` と `repositoryId` は、GitHub の API で調べられる (`gh api repos/OWNER/REPO --jq '.owner.id, .id'`)。
-
-使う側のリポジトリには、GitHub の Environment `dev` と `prod` が要る。セッションは最長 4 時間。ロールの ARN は `CfnOutput` に出る。
-
-#### 最初の 1 回の手順
-
-ロールができるまで、CI は AWS に入れない。最初の 1 回だけ、人が作る。
-
-1. アカウントで CDK の bootstrap が済んでいることを確かめる。テンプレートが bootstrap の版を確かめるため、済んでいないと作れない
-2. `cdk synth` でテンプレートを書き出す (`cdk.out/<スタック名>.template.json`)
-3. AWS の CloudFormation の画面から、そのテンプレートをアップロードしてスタックを作る。スタック名は、CI が後で `cdk deploy` に使うのと同じにする
-4. dev と prod のアカウントで、それぞれ繰り返す
-
-2 回目以降は、できたロールを使って、CI の `cdk deploy` が同じスタックを更新する。
-
-画面で作ったスタックを、CI の `cdk deploy` が差分なしで引き継げるかは、まだ確かめていない。
+| 文書 | 内容 |
+| --- | --- |
+| [naming.md](./docs/naming.md) | リソース名・ドメイン・URL・ARN の組み立て |
+| [references.md](./docs/references.md) | SSM パラメータ名 (`SSM_PARAMETERS`) とシークレット名 (`SECRET_NAMES`) |
+| [lambda-function.md](./docs/lambda-function.md) | `createEcrImageFunction`、`LambdaStackBase`、既定値 |
+| [cloudfront.md](./docs/cloudfront.md) | `CloudFrontStackBase`、OAC、本文のハッシュ (Lambda@Edge)、レスポンスヘッダー、ALIAS レコード |
+| [ecr.md](./docs/ecr.md) | `EcrStackBase` |
+| [service-bucket.md](./docs/service-bucket.md) | `createServiceBucket` |
+| [vpc-import.md](./docs/vpc-import.md) | `importSharedVpc` |
+| [error-events.md](./docs/error-events.md) | `grantErrorEventsWrite` |
+| [github-actions-roles.md](./docs/github-actions-roles.md) | `GitHubActionsRoles`、`createCdkBootstrapAssumeRoleStatement` |
 
 ## peerDependencies
 
@@ -93,7 +70,7 @@ new GitHubActionsRoles(prodStack, 'GitHubActionsRoles', {
 npm install @nagiyu/infra-common aws-cdk-lib constructs
 ```
 
-対応する版は `aws-cdk-lib` が `^2.273.0`、`constructs` が `^10.6.0`。
+対応する版は `aws-cdk-lib` が `^2.277.0`、`constructs` が `^10.6.0`。
 
 ## 開発
 

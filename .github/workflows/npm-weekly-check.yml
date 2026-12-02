@@ -1,0 +1,17 @@
+name: npm-weekly-check
+
+# 依存の古さと脆弱性を週に 1 回調べて、Issue にまとめる。
+# schedule は既定のブランチ (develop) の内容で動く
+on:
+  schedule:
+    # 毎週土曜日 3:17 JST (金曜日 18:17 UTC)
+    - cron: '17 18 * * 5'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  npm-weekly-check:
+    uses: nagiyu/nagiyu-workflows/.github/workflows/npm-weekly-check.yml@v0.4.0

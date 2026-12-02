@@ -48,9 +48,4 @@ export interface CloudFrontConfig {
    * @default false
    */
   noindex?: boolean;
-
-  /**
-   * カスタム動作の追加設定
-   */
-  additionalBehaviors?: Record<string, unknown>;
 }
