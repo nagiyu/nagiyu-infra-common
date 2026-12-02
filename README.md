@@ -70,7 +70,7 @@ new GitHubActionsRoles(devStack, 'GitHubActionsRoles', {
 npm install @nagiyu/infra-common aws-cdk-lib constructs
 ```
 
-対応する版は `aws-cdk-lib` が `^2.273.0`、`constructs` が `^10.6.0`。
+対応する版は `aws-cdk-lib` が `^2.277.0`、`constructs` が `^10.6.0`。
 
 ## 開発
 

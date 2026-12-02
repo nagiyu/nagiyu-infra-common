@@ -9,7 +9,7 @@ sources:
   - src/constants/security-headers.ts
   - src/constants/defaults.ts
   - src/types/cloudfront-config.ts
-sources_hash: 3c813add8d50f432710d1a8b1a81f1d43d5b57041ca7d7fd11fefac6e226dccf
+sources_hash: 41153b9da873c387d41a86c8d7c91c2547bd822ed60b894a441cb546fbdb2621
 ---
 
 # CloudFront
@@ -114,7 +114,7 @@ OAC で署名した Function URL は、POST / PUT の本文の SHA256 が `x-amz
 
 | 項目 | 値 |
 |---|---|
-| ランタイム | Node.js 22 |
+| ランタイム | Node.js 26 |
 | アーキテクチャ | x86_64 |
 | メモリ | 128 MB |
 | タイムアウト | 5 秒 |

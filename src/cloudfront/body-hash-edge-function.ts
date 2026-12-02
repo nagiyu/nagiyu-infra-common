@@ -29,8 +29,8 @@ export function createBodyHashEdgeLambdas(scope: Construct, id: string): cloudfr
   });
 
   const fn = new lambda.Function(scope, id, {
+    runtime: lambda.Runtime.NODEJS_26_X,
     // Lambda@Edge は環境変数・ARM64 を使えない
-    runtime: lambda.Runtime.NODEJS_22_X,
     architecture: lambda.Architecture.X86_64,
     handler: 'handler.handler',
     code: lambda.Code.fromAsset(path.join(__dirname, 'edge-handlers', 'body-hash')),
