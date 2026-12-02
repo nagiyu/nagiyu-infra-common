@@ -17,7 +17,7 @@ describe('grantErrorEventsWrite', () => {
   });
 
   it('dynamodb:PutItem アクションを付与する', () => {
-    grantErrorEventsWrite(stack, role, 'dev');
+    grantErrorEventsWrite(role, 'dev');
 
     const template = Template.fromStack(stack);
     template.hasResourceProperties('AWS::IAM::Policy', {
@@ -33,7 +33,7 @@ describe('grantErrorEventsWrite', () => {
   });
 
   it('dev 環境の CFN cross-stack export から ARN を取得する', () => {
-    grantErrorEventsWrite(stack, role, 'dev');
+    grantErrorEventsWrite(role, 'dev');
 
     const template = Template.fromStack(stack);
     const templateJson = JSON.stringify(template.toJSON());
@@ -42,7 +42,7 @@ describe('grantErrorEventsWrite', () => {
   });
 
   it('prod 環境の CFN cross-stack export から ARN を取得する', () => {
-    grantErrorEventsWrite(stack, role, 'prod');
+    grantErrorEventsWrite(role, 'prod');
 
     const template = Template.fromStack(stack);
     const templateJson = JSON.stringify(template.toJSON());
@@ -50,7 +50,7 @@ describe('grantErrorEventsWrite', () => {
   });
 
   it('ロールに IAM::Policy が 1 件アタッチされる', () => {
-    grantErrorEventsWrite(stack, role, 'dev');
+    grantErrorEventsWrite(role, 'dev');
 
     const template = Template.fromStack(stack);
     template.resourceCountIs('AWS::IAM::Policy', 1);

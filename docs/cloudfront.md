@@ -43,7 +43,6 @@ Lambda の Function URL をオリジンにする CloudFront ディストリビ�
 | `minimumTlsVersion` | ビューアーの最小 TLS (`'1.2'` か `'1.3'`) | `'1.2'` |
 | `enableHttp2`、`enableHttp3` | HTTP のバージョン | どちらも `true` |
 | `priceClass` | 価格クラス (`PriceClass_100`、`PriceClass_200`、`PriceClass_All`) | `PriceClass_100` |
-| `additionalBehaviors` | 型にはあるが、読まれない | なし |
 
 既定値は `DEFAULT_CLOUDFRONT_CONFIG` が持つ。設定は [Lambda 関数の「設定のマージ」](./lambda-function.md#設定のマージ)と同じ `mergeConfig` で重ねる。
 
@@ -170,7 +169,6 @@ Lambda@Edge が受け取れる本文は 1MB までで、超えると切り詰め
 
 - どのヘッダーも、オリジンのヘッダーを上書きする (`override: true`)
 - 値は `src/constants/security-headers.ts` の定数 (`HSTS_HEADER`、`CONTENT_TYPE_OPTIONS_HEADER`、`FRAME_OPTIONS_HEADER`、`XSS_PROTECTION_HEADER`、`REFERRER_POLICY_HEADER`、まとめた `SECURITY_HEADERS`) から組み立てる
-- `PERMISSIONS_POLICY_HEADER` (camera・microphone・geolocation・payment を `none`) は、定義があるが、ポリシーには使われない。`SECURITY_HEADERS` にも入っていない
 - `CloudFrontStackBase` は `frameOption` を渡さないので、常に `DENY` になる。`SAMEORIGIN` にするには、`createResponseHeadersPolicy` を直接呼ぶ
 
 ### ポリシーを付けるとき

@@ -6,7 +6,7 @@ sources_hash: 1398957ff819cff5ca6212769c27b00e60437e5568efb857dc46ad2078e96be6
 
 # エラー履歴の書き込み権限
 
-エラー履歴 (error-events) のテーブルへ書き込む権限を、IAM のロールに足す `grantErrorEventsWrite(scope, grantee, environment)`。テーブルは別のスタックが作る。この部品は権限だけを足し、テーブルは作らない。
+エラー履歴 (error-events) のテーブルへ書き込む権限を、IAM のロールに足す `grantErrorEventsWrite(grantee, environment)`。テーブルは別のスタックが作る。この部品は権限だけを足し、テーブルは作らない。
 
 ## 振る舞い
 
@@ -19,7 +19,6 @@ sources_hash: 1398957ff819cff5ca6212769c27b00e60437e5568efb857dc46ad2078e96be6
 
 - `environment` は `'dev'` か `'prod'`
 - `grantee` は `iam.IGrantable` (関数や、ロール)
-- `scope` は使わない
 - Export を `Fn.importValue` で読むので、テーブルのスタックが先にデプロイされている必要がある
 
 ## 環境変数とのつながり

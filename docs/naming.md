@@ -3,7 +3,6 @@ sources:
   - src/utils/naming.ts
   - src/utils/arn.ts
   - src/types/environment.ts
-  - src/types/service-config.ts
   - src/types/index.ts
   - src/index.ts
 sources_hash: 4616194ab4b60e734a1c248ef0982479292c86fef0d8ef819aa414a3a3bdc99f
@@ -89,7 +88,6 @@ ARN を組み立てる関数は、文字列の連結だけを行う。アカウ�
 |---|---|
 | `Environment` | `'dev'` か `'prod'` |
 | `EcrConfig`、`LambdaConfig`、`CloudFrontConfig` | 各部品の設定。[ECR](./ecr.md)、[Lambda 関数](./lambda-function.md)、[CloudFront](./cloudfront.md) を参照 |
-| `ServiceConfig` | サービス名・環境と、上の 3 つの設定をまとめた型。公開しているが、このパッケージの部品は使わない |
 
 ## 理由
 

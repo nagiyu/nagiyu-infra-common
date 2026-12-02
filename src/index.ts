@@ -1,11 +1,5 @@
 // Type exports
-export type {
-  Environment,
-  EcrConfig,
-  LambdaConfig,
-  CloudFrontConfig,
-  ServiceConfig,
-} from './types';
+export type { Environment, EcrConfig, LambdaConfig, CloudFrontConfig } from './types';
 
 // Naming utilities
 export {
@@ -58,7 +52,6 @@ export {
   FRAME_OPTIONS_HEADER,
   XSS_PROTECTION_HEADER,
   REFERRER_POLICY_HEADER,
-  PERMISSIONS_POLICY_HEADER,
   SECURITY_HEADERS,
 } from './constants/security-headers';
 
