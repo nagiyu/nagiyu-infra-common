@@ -51,7 +51,7 @@ export const DEFAULT_ECR_CONFIG: Required<
  * CloudFront のデフォルト設定
  */
 export const DEFAULT_CLOUDFRONT_CONFIG: Required<
-  Omit<CloudFrontConfig, 'domainName' | 'additionalBehaviors' | 'logicalId'>
+  Omit<CloudFrontConfig, 'domainName' | 'logicalId'>
 > = {
   enableSecurityHeaders: true,
   minimumTlsVersion: '1.2',

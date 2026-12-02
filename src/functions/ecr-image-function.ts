@@ -199,7 +199,7 @@ export function createEcrImageFunction(
   });
 
   if (enableErrorEvents) {
-    grantErrorEventsWrite(scope, fn, deployEnvironment);
+    grantErrorEventsWrite(fn, deployEnvironment);
   }
 
   cdk.Tags.of(fn).add('Application', 'nagiyu');

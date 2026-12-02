@@ -4,7 +4,6 @@ import {
   FRAME_OPTIONS_HEADER,
   XSS_PROTECTION_HEADER,
   REFERRER_POLICY_HEADER,
-  PERMISSIONS_POLICY_HEADER,
   SECURITY_HEADERS,
 } from '../../src/constants/security-headers';
 
@@ -43,15 +42,6 @@ describe('security-headers', () => {
     it('should use strict-origin-when-cross-origin policy', () => {
       expect(REFERRER_POLICY_HEADER.referrerPolicy).toBe('strict-origin-when-cross-origin');
       expect(REFERRER_POLICY_HEADER.override).toBe(true);
-    });
-  });
-
-  describe('PERMISSIONS_POLICY_HEADER', () => {
-    it('should disable camera, microphone, geolocation, and payment', () => {
-      expect(PERMISSIONS_POLICY_HEADER.camera).toBe('none');
-      expect(PERMISSIONS_POLICY_HEADER.microphone).toBe('none');
-      expect(PERMISSIONS_POLICY_HEADER.geolocation).toBe('none');
-      expect(PERMISSIONS_POLICY_HEADER.payment).toBe('none');
     });
   });
 

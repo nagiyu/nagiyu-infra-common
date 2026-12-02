@@ -3,7 +3,7 @@ sources:
   - src/stacks/ecr-stack-base.ts
   - src/types/ecr-config.ts
   - src/constants/defaults.ts
-sources_hash: 2b33a4e7c4362ad0fe3d85e5a6033012fd170c9b540975c46f653c905285a8fb
+sources_hash: 68e376ab0ac311a87f6b28d7bac39c111af25c08916e9134498f46afec73ebd2
 ---
 
 # ECR リポジトリ

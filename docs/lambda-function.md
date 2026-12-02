@@ -6,7 +6,7 @@ sources:
   - src/constants/defaults.ts
   - src/grants/cloudfront-invoke.ts
   - src/types/lambda-config.ts
-sources_hash: 06d86b857d775ebc11fe273e7f0fb9798dc82d464b3b357feb7dc58722d633d6
+sources_hash: 7a5fc7b649d1c76d4b00e336c2c288394b848a757525d078dce2a139c0cecf16
 ---
 
 # Lambda 関数
