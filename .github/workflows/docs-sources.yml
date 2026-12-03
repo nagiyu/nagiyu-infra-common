@@ -16,5 +16,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  docs-sources:
-    uses: nagiyu/nagiyu-workflows/.github/workflows/docs-sources.yml@v0.4.0
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      body: ${{ steps.check.outputs.body }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: check
+        uses: nagiyu/nagiyu-workflows/.github/actions/docs-sources@v0.7.0
+
+  comment:
+    runs-on: ubuntu-latest
+    needs: check
+    # 検査が落ちたときもコメントする
+    if: ${{ always() && needs.check.outputs.body != '' }}
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: nagiyu/nagiyu-workflows/.github/actions/docs-sources-comment@v0.7.0
+        with:
+          body: ${{ needs.check.outputs.body }}
