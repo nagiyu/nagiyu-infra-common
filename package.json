@@ -37,11 +37,11 @@
     "constructs": "^10.6.0"
   },
   "engines": {
-    "node": ">=26"
+    "node": ">=26 <27"
   },
   "devDependencies": {
     "@nagiyu/eslint-config": "^0.1.1",
-    "@nagiyu/toolchain": "^0.1.0",
+    "@nagiyu/toolchain": "^0.2.0",
     "@nagiyu/tsconfig": "^0.1.1",
     "aws-cdk-lib": "^2.277.0",
     "constructs": "^10.6.0"
