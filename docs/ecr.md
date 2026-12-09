@@ -3,7 +3,7 @@ sources:
   - src/stacks/ecr-stack-base.ts
   - src/types/ecr-config.ts
   - src/constants/defaults.ts
-sources_hash: 68e376ab0ac311a87f6b28d7bac39c111af25c08916e9134498f46afec73ebd2
+sources_hash: bf3c25baae910dcfe774279faf9e1fbefd44202342d776db26554f9a8a348f79
 ---
 
 # ECR リポジトリ
@@ -43,12 +43,11 @@ sources_hash: 68e376ab0ac311a87f6b28d7bac39c111af25c08916e9134498f46afec73ebd2
 | 指定 | 動作 |
 |---|---|
 | `removalPolicy` が `RETAIN` | 残す |
-| `removalPolicy` が `DESTROY` | 消す |
+| `removalPolicy` が `DESTROY` | 消す。イメージが残っていても、リポジトリごと消す (`emptyOnDelete`) |
 | 指定なし | prod は残す (`RETAIN`)、dev は消す (`DESTROY`) |
-
-`emptyOnDelete` は付けない。
 
 ## 理由
 
 - `logicalId` を変えられる。既存のスタックと互換を保つため、リソースの論理 ID を呼び出し側が合わせる
 - `removalPolicy` は、指定がなければ環境から決める。環境ごとの指定を、呼び出し側に書かせない
+- `DESTROY` のときは `emptyOnDelete` を付ける。イメージが残ったリポジトリは CloudFormation が消せず、スタックの削除が止まる。`RETAIN` のときは付けない (prod のテンプレートを変えない)

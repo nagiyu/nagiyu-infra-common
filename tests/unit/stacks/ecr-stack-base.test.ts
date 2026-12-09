@@ -59,6 +59,9 @@ describe('EcrStackBase', () => {
       template.hasResource('AWS::ECR::Repository', {
         DeletionPolicy: 'Retain',
       });
+      template.hasResourceProperties('AWS::ECR::Repository', {
+        EmptyOnDelete: Match.absent(),
+      });
     });
 
     it('should set DESTROY removal policy for dev environment', () => {
@@ -72,6 +75,31 @@ describe('EcrStackBase', () => {
       const template = Template.fromStack(stack);
       template.hasResource('AWS::ECR::Repository', {
         DeletionPolicy: 'Delete',
+      });
+      template.hasResourceProperties('AWS::ECR::Repository', {
+        EmptyOnDelete: true,
+      });
+    });
+
+    it('should follow explicit removal policy for emptyOnDelete', () => {
+      // Arrange & Act
+      const retainStack = new EcrStackBase(app, 'RetainEcrStack', {
+        serviceName: 'tools',
+        environment: 'dev',
+        ecrConfig: { removalPolicy: 'RETAIN' },
+      });
+      const destroyStack = new EcrStackBase(app, 'DestroyEcrStack', {
+        serviceName: 'tools',
+        environment: 'prod',
+        ecrConfig: { removalPolicy: 'DESTROY' },
+      });
+
+      // Assert
+      Template.fromStack(retainStack).hasResourceProperties('AWS::ECR::Repository', {
+        EmptyOnDelete: Match.absent(),
+      });
+      Template.fromStack(destroyStack).hasResourceProperties('AWS::ECR::Repository', {
+        EmptyOnDelete: true,
       });
     });
   });

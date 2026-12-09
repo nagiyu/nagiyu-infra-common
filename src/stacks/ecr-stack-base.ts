@@ -113,6 +113,9 @@ export class EcrStackBase extends cdk.Stack {
         },
       ],
       removalPolicy,
+      // 消すときは、イメージが残っていてもリポジトリごと消す。残っていると、CloudFormation の削除が失敗する。
+      // 残すときは false を渡さずに省く。false だとテンプレートに EmptyOnDelete: false が出て、prod のテンプレートが変わる
+      emptyOnDelete: removalPolicy === cdk.RemovalPolicy.DESTROY ? true : undefined,
     });
 
     // タグの追加
