@@ -48,19 +48,12 @@ new GitHubActionsRoles(devStack, 'GitHubActionsRoles', {
 
 ## 仕様 (docs)
 
-部品ごとの機能と振る舞いの仕様は `docs/` にある。
+部品ごとの機能と振る舞いの仕様は `docs/` にあり、`https://nagiyu.github.io/nagiyu-infra-common/` で読める。サイトは `docs/` の文書を VitePress (`docs-site/`) で、このリポジトリの GitHub Pages に公開したものである。
 
-| 文書 | 内容 |
-| --- | --- |
-| [naming.md](./docs/naming.md) | リソース名・ドメイン・URL・ARN の組み立て |
-| [references.md](./docs/references.md) | SSM パラメータ名 (`SSM_PARAMETERS`) とシークレット名 (`SECRET_NAMES`) |
-| [lambda-function.md](./docs/lambda-function.md) | `createEcrImageFunction`、`LambdaStackBase`、既定値 |
-| [cloudfront.md](./docs/cloudfront.md) | `CloudFrontStackBase`、OAC、本文のハッシュ (Lambda@Edge)、レスポンスヘッダー、ALIAS レコード |
-| [ecr.md](./docs/ecr.md) | `EcrStackBase` |
-| [service-bucket.md](./docs/service-bucket.md) | `createServiceBucket` |
-| [vpc-import.md](./docs/vpc-import.md) | `importSharedVpc` |
-| [error-events.md](./docs/error-events.md) | `grantErrorEventsWrite` |
-| [github-actions-roles.md](./docs/github-actions-roles.md) | `GitHubActionsRoles`、`createCdkBootstrapAssumeRoleStatement` |
+- PR では、`.github/workflows/check.yml` の `docs-site` ジョブが、サイトの lint・整形・テスト・型・ビルドを確かめる。文書が `docs/layout.json` の配置に当たらないと、ビルドが落ちる
+- `develop` への push で、`.github/workflows/docs-pages-deploy.yml` が公開する
+- `docs-site/` は、ルートとは別の npm プロジェクトである。サイトの依存を、配るパッケージの依存と lockfile に混ぜないためである
+- 手元で見るときは、`docs-site/` で `npm ci` と `npm run dev` を実行する
 
 ## peerDependencies
 

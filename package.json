@@ -1,6 +1,6 @@
 {
   "name": "@nagiyu/infra-common",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "nagiyu のインフラを AWS CDK で組むための共通部品 (命名・ARN・SSM パラメータ名などの規約と、ECR・Lambda・CloudFront のスタックの基底クラス)",
   "license": "MIT OR Apache-2.0",
   "repository": {
@@ -37,20 +37,13 @@
     "constructs": "^10.6.0"
   },
   "engines": {
-    "node": ">=26"
+    "node": ">=26 <27"
   },
   "devDependencies": {
     "@nagiyu/eslint-config": "^0.1.1",
+    "@nagiyu/toolchain": "^0.2.0",
     "@nagiyu/tsconfig": "^0.1.1",
-    "@types/jest": "^30.0.0",
-    "@types/node": "^26.6.11",
     "aws-cdk-lib": "^2.277.0",
-    "constructs": "^10.6.0",
-    "eslint": "^10.16.0",
-    "jest": "^30.5.2",
-    "prettier": "^3.10.1",
-    "ts-jest": "^29.4.15",
-    "ts-node": "^10.9.2",
-    "typescript": "^6.0.3"
+    "constructs": "^10.6.0"
   }
 }

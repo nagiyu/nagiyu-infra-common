@@ -6,3 +6,6 @@ node_modules/
 package-lock.json
 dist/
 coverage/
+
+# docs のサイトは、自分の npm プロジェクトと設定を持ち、check.yml の docs-site ジョブで確かめる
+docs-site/
