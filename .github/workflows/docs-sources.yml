@@ -1,7 +1,8 @@
 name: docs-sources
 
 # docs の配置 (docs/layout.json) と相対リンクを確かめ、frontmatter の sources に挙げたコードが変わったのに、文書が見直されていないと落とす。
-# 出典で落ちたら、文書の本文が今のコードと合っているかを見直したうえで、コメントに出る今のハッシュを sources_hash に書く
+# 出典のコードを変えたら、文書の本文が今のコードと合っているかを確かめ、push の前に手元で計算したハッシュを sources_hash に書く (計算の仕方は nagiyu-workflows の README の「sources_hash の更新」にある)
+# 落ちたときに PR のコメントに出る今のハッシュは、手元の計算との確かめに使うもので、写すために push しない
 on:
   pull_request:
     branches: [develop, master, 'integration/**']
@@ -27,7 +28,7 @@ jobs:
         with:
           persist-credentials: false
       - id: check
-        uses: nagiyu/nagiyu-workflows/.github/actions/docs-sources@v0.9.0
+        uses: nagiyu/nagiyu-workflows/.github/actions/docs-sources@v0.11.0
 
   comment:
     runs-on: ubuntu-latest
@@ -37,6 +38,6 @@ jobs:
     permissions:
       pull-requests: write
     steps:
-      - uses: nagiyu/nagiyu-workflows/.github/actions/docs-sources-comment@v0.9.0
+      - uses: nagiyu/nagiyu-workflows/.github/actions/docs-sources-comment@v0.11.0
         with:
           body: ${{ needs.check.outputs.body }}

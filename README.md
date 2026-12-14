@@ -80,11 +80,12 @@ PR では `.github/workflows/check.yml` が同じ検査を流す。
 
 ## ブランチとリリース
 
-- 既定のブランチは `develop`。作業ブランチから `develop` へ PR で入れる
-- リリースするときは、`develop` から `release/vX.Y.Z` を切って `package.json` の `version` を上げ (`npm version X.Y.Z --no-git-tag-version` で `package-lock.json` もそろう)、`master` へ PR を出す
+- 既定のブランチは `develop`
+- 作業ブランチは、配るもの (このパッケージの中身) を変える変更なら、その版の `integration/vX.Y.Z` へ PR で入れる。`integration/vX.Y.Z` が無ければ `develop` から作る。docs など配るものを変えない変更は、`develop` へ PR で入れる
+- リリースするときは、版の `integration/vX.Y.Z` の上で `package.json` の `version` を上げ (`npm version X.Y.Z --no-git-tag-version` で `package-lock.json` もそろう)、`integration/vX.Y.Z` から `develop`、`develop` から `master` の順に PR で出す。`release/vX.Y.Z` は使わない
 - `master` に入ると、その版が未公開なら npmjs.com へ publish される。公開済みなら何もしない
 - 依存には、ほかのパッケージの公開済みの版だけを使う
-- 考え方は nagiyu-platform の [ブランチの規約](https://github.com/nagiyu/nagiyu-platform/blob/develop/docs/platform/rules/branching.md) と同じ
+- 考え方は nagiyu-platform の [ブランチの規約](https://github.com/nagiyu/nagiyu-platform/blob/develop/docs/platform/rules/branching.md) と [リリースの規約](https://github.com/nagiyu/nagiyu-platform/blob/develop/docs/platform/rules/release.md) と同じ
 
 ## ライセンス
 
